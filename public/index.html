@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitor de Bots</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background: #1e1e2f;
+      color: #fff;
+    }
+    header {
+      background: #3a3a5e;
+      padding: 20px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    #bots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+      gap: 20px;
+    }
+    .bot-card {
+      background: #2e2e50;
+      border-radius: 12px;
+      padding: 20px;
+      width: 220px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      transition: transform 0.2s;
+    }
+    .bot-card:hover { transform: translateY(-5px); }
+    .bot-card h3 { margin-top: 0; margin-bottom: 10px; font-size: 20px; text-align: center; }
+    .status { font-weight: bold; }
+    .online { color: #00ff7f; }
+    .offline { color: #ff4c4c; }
+    p { margin: 5px 0; }
+    .label { color: #bbb; }
+  </style>
+</head>
+<body>
+  <header>Dashboard de Bots</header>
+  <div id="bots"></div>
+
+  <script>
+    async function atualizar() {
+      const res = await fetch("/api/bots");
+      const bots = await res.json();
+      const container = document.getElementById("bots");
+      container.innerHTML = "";
+      for (let b in bots) {
+        const bot = bots[b];
+        container.innerHTML += `
+          <div class="bot-card">
+            <h3>${bot.bot}</h3>
+            <p><span class="label">Status:</span> <span class="status ${bot.status === 'online' ? 'online' : 'offline'}">${bot.status}</span></p>
+            <p><span class="label">RAM:</span> ${bot.ram}</p>
+            <p><span class="label">CPU:</span> ${bot.cpu}</p>
+            <p><span class="label">Ping:</span> ${bot.ping}ms</p>
+            <p><span class="label">Última atualização:</span> ${bot.lastUpdate}</p>
+          </div>
+        `;
+      }
+    }
+    setInterval(atualizar, 3000);
+    atualizar();
+  </script>
+</body>
+</html>

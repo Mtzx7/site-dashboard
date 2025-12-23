@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Bot de Vendas</title>
+<style>
+body { margin:0; font-family:sans-serif; background:#1e1e2f; color:#fff; }
+header { text-align:center; padding:20px; background:#3a3a5e; font-size:28px; }
+#bots { display:flex; justify-content:center; padding:20px; }
+.bot-card { background:#2e2e50; border-radius:12px; padding:20px; width:220px; box-shadow:0 4px 10px rgba(0,0,0,0.4); }
+.bot-card h3 { text-align:center; margin-top:0; }
+.status.online { color:#00ff7f; }
+.status.offline { color:#ff4c4c; }
+p { margin:5px 0; }
+.label { color:#bbb; }
+</style>
+</head>
+<body>
+<header>Dashboard Bot de Vendas</header>
+<div id="bots"></div>
+
+<script>
+async function atualizar() {
+  const res = await fetch("/api/bots");
+  const bots = await res.json();
+  const container = document.getElementById("bots");
+  container.innerHTML = "";
+  const bot = bots["Bot de Vendas"];
+  if (bot) {
+    container.innerHTML = `
+      <div class="bot-card">
+        <h3>${bot.bot}</h3>
+        <p><span class="label">Status:</span> <span class="status ${bot.status === 'online' ? 'online' : 'offline'}">${bot.status}</span></p>
+        <p><span class="label">RAM:</span> ${bot.ram}</p>
+        <p><span class="label">CPU:</span> ${bot.cpu}</p>
+        <p><span class="label">Ping:</span> ${bot.ping}ms</p>
+        <p><span class="label">Última atualização:</span> ${bot.lastUpdate}</p>
+      </div>
+    `;
+  }
+}
+
+setInterval(atualizar, 3000);
+atualizar();
+</script>
+</body>
+</html>
